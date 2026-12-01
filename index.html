@@ -8,16 +8,19 @@
 :root{--bg:#eef0ec;--ink:#1d2a24;--mute:#5d6b63;--line:#cfd6cf;--hop:#23352b;--sand:#8c3b2f;--chip:#dfe4dd}
 @media(prefers-color-scheme:dark){:root{--bg:#141b17;--ink:#e8ece6;--mute:#9aa89f;--line:#2b3a32;--hop:#0d1310;--sand:#e0907f;--chip:#22302a}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:var(--hop);color:#f1f3ee;text-align:center;padding:28px 16px 20px}
 header h1{margin:0;font:700 2rem/1.1 Georgia,"Times New Roman",serif}
 header p{margin:6px 0 0;color:#b9c4bb;font-size:.95rem}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav a{flex:none;background:var(--chip);color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;font-size:.92rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto;padding:20px 16px 40px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:104px;padding:14px;border-radius:14px;background:var(--chip);color:var(--ink);text-decoration:none;border-left:5px solid var(--sand)}
+.tn{font:700 1.05rem/1.25 Georgia,"Times New Roman",serif;overflow-wrap:anywhere;hyphens:auto}
+.tc{color:var(--mute);font-size:.88rem;margin-top:10px}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+#bar a{display:inline-block;background:var(--chip);color:var(--ink);text-decoration:none;padding:8px 16px;border-radius:99px;font-size:.95rem}
 main{max-width:560px;margin:0 auto;padding:4px 16px 40px}
-section{scroll-margin-top:60px}
-h2{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:34px 0 4px;color:var(--sand)}
+h2{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:22px 0 4px;color:var(--sand)}
 .note{margin:0 0 8px;color:var(--mute);font-size:.92rem}
 .item{display:flex;gap:12px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .t{font-weight:600}
@@ -36,7 +39,8 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <body>
 <header><h1 translate="no">Bier Brezel</h1><p>Heidelberg · Speisekarte</p><select id="lang" class="notranslate" translate="no" aria-label="Sprache / Language"></select></header>
 <div id="gt"></div>
-<nav id="nav"></nav>
+<div id="bar" hidden><a href="#">← Übersicht</a></div>
+<div id="home" class="grid"></div>
 <main id="menu"></main>
 <footer>Auf Wunsch erhalten Sie zu allen Speisen einen extra Beilagensalat für 3,10 €.</footer>
 <script>
@@ -124,10 +128,10 @@ var M=[
 "674|Süßer Flammkuchen mit Nutella|mit Vanillesoße und Nutella|10,90",
 "677|Süßer Flammkuchen mit Apfelscheiben|mit Vanillesoße, Apfelscheiben und Zimt|10,90"]]
 ];
-var nav="",html="";
+var tiles="",html="";
 M.forEach(function(s,i){
-  nav+='<a href="#s'+i+'">'+s[0]+'</a>';
-  html+='<section id="s'+i+'"><h2>'+s[0]+'</h2>'+(s[1]?'<p class="note">'+s[1]+'</p>':'');
+  tiles+='<a class="tile" href="#s'+i+'"><span class="tn">'+s[0]+'</span><span class="tc">'+s[2].length+' Gerichte</span></a>';
+  html+='<section id="s'+i+'" hidden><h2>'+s[0]+'</h2>'+(s[1]?'<p class="note">'+s[1]+'</p>':'');
   s[2].forEach(function(r){
     var f=r.split("|");
     html+='<div class="item"><div><span class="t">'+(f[0]?'<span class="nr">'+f[0]+'</span>':'')+f[1]+'</span>'+(f[2]?'<span class="d">'+f[2]+'</span>':'')+'</div>'+(f[3]?'<div class="p">'+f[3]+' €</div>':'')+'</div>';
@@ -135,8 +139,19 @@ M.forEach(function(s,i){
   if(s[3])html+='<p class="extra">'+s[3]+'</p>';
   html+='</section>';
 });
-document.getElementById("nav").innerHTML=nav;
+document.getElementById("home").innerHTML=tiles;
 document.getElementById("menu").innerHTML=html;
+
+function route(){
+  var h=location.hash.replace("#","");
+  var id=/^s\d+$/.test(h)&&document.getElementById(h)?h:"";
+  document.getElementById("home").hidden=!!id;
+  document.getElementById("bar").hidden=!id;
+  document.querySelectorAll("section").forEach(function(s){s.hidden=s.id!==id});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
 
 var LANGS=[["de","Deutsch"],["en","English"],["fr","Français"],["es","Español"],["zh-CN","中文"],["ja","日本語"],["ko","한국어"],["it","Italiano"],["nl","Nederlands"],["pt","Português"],["pl","Polski"],["cs","Čeština"],["tr","Türkçe"],["ru","Русский"]];
 var sel=document.getElementById("lang");
