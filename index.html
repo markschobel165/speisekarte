@@ -3,28 +3,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speisekarte</title>
+<title>Speisekarte – Bier Brezel Heidelberg</title>
 <style>
-  body { font-family: Georgia, serif; max-width: 480px; margin: 0 auto; padding: 20px; background: #faf7f2; color: #222; }
-  h1 { text-align: center; }
-  h2 { border-bottom: 2px solid #b08d57; padding-bottom: 4px; margin-top: 32px; }
-  .item { display: flex; justify-content: space-between; margin: 12px 0; font-size: 1.1rem; }
-  .preis { font-weight: bold; }
+:root{--bg:#eef0ec;--ink:#1d2a24;--mute:#5d6b63;--line:#cfd6cf;--hop:#23352b;--sand:#8c3b2f;--chip:#dfe4dd}
+@media(prefers-color-scheme:dark){:root{--bg:#141b17;--ink:#e8ece6;--mute:#9aa89f;--line:#2b3a32;--hop:#0d1310;--sand:#e0907f;--chip:#22302a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--hop);color:#f1f3ee;text-align:center;padding:28px 16px 20px}
+header h1{margin:0;font:700 2rem/1.1 Georgia,"Times New Roman",serif}
+header p{margin:6px 0 0;color:#b9c4bb;font-size:.95rem}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;background:var(--chip);color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;font-size:.92rem}
+main{max-width:560px;margin:0 auto;padding:4px 16px 40px}
+section{scroll-margin-top:60px}
+h2{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:34px 0 4px;color:var(--sand)}
+.note{margin:0 0 8px;color:var(--mute);font-size:.92rem}
+.item{display:flex;gap:12px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.t{font-weight:600}
+.nr{color:var(--mute);font-weight:400;font-size:.85rem;margin-right:6px}
+.d{display:block;color:var(--mute);font-size:.93rem;margin-top:2px}
+.p{white-space:nowrap;font-weight:600}
+.extra{margin:10px 0 0;padding:10px 12px;background:var(--chip);border-radius:8px;font-size:.93rem}
+#lang{margin-top:14px;background:#f1f3ee;color:#1d2a24;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-size:.95rem}
+#gt{height:0;overflow:hidden}
+body{top:0!important}
+.skiptranslate iframe,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+footer{max-width:560px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:.93rem;text-align:center}
 </style>
 </head>
 <body>
-<h1>Mein Lokal</h1>
+<header><h1 translate="no">Bier Brezel</h1><p>Heidelberg · Speisekarte</p><select id="lang" class="notranslate" translate="no" aria-label="Sprache / Language"></select></header>
+<div id="gt"></div>
+<nav id="nav"></nav>
+<main id="menu"></main>
+<footer>Auf Wunsch erhalten Sie zu allen Speisen einen extra Beilagensalat für 3,10 €.</footer>
+<script>
+var BEL="Zusätzliche Beläge 2,80 €: Schafskäse, Hähnchenbrustwürfel, Räucherlachs, Rucola, Mozzarella";
+var M=[
+["Bier Brezel","Hausgemachte Bier Brezeln aus echtem Bierteig, frisch aus dem Steinofen",[
+"520|Bier Brezel||3,80",
+"521|Bier Brezel kleines Schlossgeheimnis|Ricotta, Tomate|5,80",
+"522|Bier Brezel von der bösen Hexe|Salamischeiben, Gurke, Tomate und Mayonnaise|7,10",
+"523|Bier Brezel heiliger Berg|Gebratene Hähnchenbrust, Tomate und Rucola|9,10",
+"524|Königliche Bier Brezel|Räucherlachs, Mayonnaise, Petersilie und Zwiebelringe|9,10",
+"525|Butter||1,30"]],
+["Vorspeisen","",[
+"|Gemischte Oliven|mit Knoblauchöl, dazu ofenfrisches Fladenbrot|8,90",
+"|Gegrillte Peperoni|mit Knoblauch- und Kräuteröl, dazu ofenfrisches Fladenbrot|8,90",
+"|Gebratene Zucchini|mit Tzatziki, dazu ofenfrisches Fladenbrot|8,90",
+"|Garnelenspieße|zwei Spieße mit Knoblauchsauce|11,90",
+"|Überbackene Champignons|gefüllt mit Schafskäse und Mozzarella|13,90",
+"|Aubergine Spezial|im Pfännchen mit Knoblauchtomatensauce und Schafskäse überbacken, dazu ofenfrisches Fladenbrot|13,90",
+"501|Erdapfelspalten|mit Sauerrahm-Tunke|6,10",
+"502|Erdapfelstäbchen|mit Ketchup oder Mayonnaise|5,10",
+"503|Badisches Käsepfännchen|überbackener Schafskäse mit Oliven, Peperoni, Paprika und Tomaten, dazu Knoblauch-Brauerfladen|11,80",
+"508|Falafelteller|mit Hummus und Salatbouquet, dazu Fladenbrot|9,90",
+"|Ziegenkäse|mit Honig gratiniert, dazu Tortillabrot und Salatbouquet|"]],
+["Suppen","Hausgemacht. Zu allen Suppen reichen wir ofenfrische Brauerfladen.",[
+"510|Tomatensuppe|mit Sahnehäubchen, dazu Fladenbrot|6,40",
+"511|Rinderkraftbrühe mit Flädle||5,90",
+"513|Deftige Gulaschsuppe|nur in der Wintersaison|"]],
+["Salate","Zu allen Salaten reichen wir ofenfrische Brauerfladen.",[
+"|Beilagensalat||4,50",
+"620|Salat Bismarck|bunt gemischter Salat mit Gurken, Tomaten und Karotten an Vinaigrette|9,90",
+"622|Salat Alt Heidelberg|bunt gemischter Salat mit Gurken, Tomaten und Karotten, dazu gebratene Champignons und Hähnchenbruststreifen an Joghurtdressing|14,50",
+"623|Salat Alte Brücke|bunt gemischter Salat mit Gurken, Tomaten, Karotten und Ananas, dazu gebratenes Hähnchenbrustfilet an Joghurtdressing|14,50",
+"624|Salat Bergbahn|bunt gemischter Salat mit Gurken, Tomaten, Karotten, Zwiebeln, Oliven, Peperoni und Schafskäse an Vinaigrette|12,90",
+"|Roastbeefsalat|bunt gemischter Salat mit Gurken, Tomaten, Weißkraut und Karotten an Olivenöl und Balsamicocreme|"]],
+["Brauerfladen","",[
+"540|Brauerfladen Bier Brezel|mit weißer Sauce, Ricotta, Rucola, Tomaten und Käse|11,90",
+"541|Brauerfladen Klassik|mit weißer Sauce und Käse|9,90",
+"543|Brauerfladen Förster Art|mit weißer Sauce, Käse, Salami und Champignons|11,90",
+"544|Brauerfladen Rustikal|mit weißer Sauce, Käse, Hähnchenbrustwürfeln und Champignons|12,90",
+"545|Brauerfladen Altdeutsch|mit weißer Sauce, Käse, Hähnchenbrustwürfeln, Salami und Champignons|14,90",
+"546|Brauerfladen Vier Jahreszeiten|mit weißer Sauce, Käse, Hähnchenbrustwürfeln, Salami, Paprika und Zwiebeln|14,90"],BEL],
+["Flammkuchen","Pfälzer Flammkuchen",[
+"530|Bier Brezel|mit Crème fraîche, Hähnchenbrustwürfeln, Zwiebeln und Käse|11,90",
+"531|Omas Garten|mit Crème fraîche, Zwiebeln, Mais, Champignons, Paprika und Käse|10,90",
+"532|Scheiterhaufen|mit Crème fraîche, Peperoni, Paprika, Salami und Käse|11,90",
+"533|König Ludwig|mit Crème fraîche, Räucherlachs, Champignons, Zwiebeln und Käse|14,90",
+"534|Armer Bauer|mit Crème fraîche, Schafskäse, Paprika, Tomaten und Käse|12,90",
+"|Flammkuchen Ziegenkäse|mit Walnüssen, Rucola und Honig|15,90"],BEL],
+["Pizza","",[
+"550|Pizza Freiherr|mit Tomatensauce, Käse, Salami und Champignons|11,90",
+"551|Pizza Schlossblick|mit Tomatensauce, Käse, Hähnchenschinken und Zwiebeln|12,90",
+"554|Pizza Barbarossa|mit Tomatensauce, Käse, Rucola, Parmesan und Tomaten|13,90",
+"555|Pizza Schlossgarten|mit Tomatensauce, Käse, frischen Tomaten, Mozzarellascheiben und Basilikum|13,90",
+"|Pizza Thunfisch|mit Tomatensauce, Thunfisch und Zwiebeln|14,90"],BEL],
+["Schnitzel","Vom Kalb. Zu jedem Schnitzelgericht reichen wir einen Beilagensalat.",[
+"563|Rahmschnitzel|mit Rahmsauce und hausgemachten Spätzle|23,90",
+"564|Jägerschnitzel|mit Champignonrahmsauce, dazu Erdapfelstäbchen (Pommes frites)|22,90",
+"566|Wiener Schnitzel|dazu Erdapfelstäbchen (Pommes frites)|20,90",
+"565|Halbes Wiener Schnitzel|dazu Erdapfelstäbchen (Pommes frites)|15,90",
+"|Bierschnitzel|an Biersauce, dazu Erdäpfel (Bratkartoffeln)|25,90"]],
+["Ritterpfännchen","",[
+"631|Ritterpfännchen mit Hähnchenfleisch|mit Zwiebeln, Tomaten, frischer Paprika, Mais, Oliven und Peperoni|16,90",
+"632|Ritterpfännchen mit Rindfleisch|mit Zwiebeln, Tomaten und Champignons|18,90",
+"633|Ritterpfännchen vegetarisch|mit Kartoffeln, Zwiebeln, frischer Paprika, Champignons und Schafskäse|15,90"],"Extra Soßen 3,90 €: Champignonrahmsauce, Rahmsauce, Paprikasauce, Schafskäsesauce"],
+["Spätzle","Hausgemacht",[
+"601|Käsespätzle|mit Zwiebeln|13,90",
+"602|Spätzle mediterraner Garten|mit Tomaten, Mozzarella und Basilikum|14,90",
+"604|Spätzle vegetarischer Zauber|mit Schafskäse, Auberginen und Zucchini an Tomatensauce|15,90",
+"605|Spätzle Königliche Art|mit Hähnchenstreifen und Champignonrahmsauce|15,90",
+"607|Spätzle Elfenliebe|mit Räucherlachs und Lauch an Tomaten-Sahne-Sauce|"]],
+["Fleischgerichte","",[
+"507|Backkartoffel Bischof|mit Kräuterquark, Hähnchenbruststreifen und Salatbouquet|13,80",
+"567|Rumpsteak Ritterschlag|mit Kräuterbutter, dazu Erdapfelstäbchen (Pommes frites)|22,90",
+"568|Bierkutschersteak|Rumpsteak an Biersauce, dazu gebratene Erdäpfel (Bratkartoffeln)|24,90",
+"569|Rumpsteak Kriegsherr|mit gebratenen Zwiebeln und geschrotetem Pfeffer, dazu Erdapfelspalten (Kartoffelecken)|24,90",
+"570|Hähnchensteak Bauernhöhle|mit Kräuterbutter, dazu Erdapfelstäbchen (Pommes frites)|19,90",
+"571|Hähnchensteak Höfische Liebe|mit feiner Schafskäsesauce, dazu Erdapfelspalten (Kartoffelecken)|19,90",
+"572|Räuberteller|Grillteller mit Geflügelschaschlik, Rumpsteak (100 g), gegrillter Tomate und gebratenen Erdäpfeln (Bratkartoffeln), dazu Knoblauch-Dip|25,90",
+"606|Kalbsgeschnetzeltes|mit Champignonrahmsauce und Spätzle|19,90",
+"560|Rindswurst|mit Erdapfelstäbchen (Pommes frites) und Sauerkraut|14,90",
+"|Rindswurst an Biersauce|mit Sauerkraut und Erdapfelstäbchen (Pommes frites)|17,90"]],
+["Nachspeisen","",[
+"670|Apfelstrudel mit Vanilleeis||9,90",
+"674|Süßer Flammkuchen mit Nutella|mit Vanillesoße und Nutella|10,90",
+"677|Süßer Flammkuchen mit Apfelscheiben|mit Vanillesoße, Apfelscheiben und Zimt|10,90"]]
+];
+var nav="",html="";
+M.forEach(function(s,i){
+  nav+='<a href="#s'+i+'">'+s[0]+'</a>';
+  html+='<section id="s'+i+'"><h2>'+s[0]+'</h2>'+(s[1]?'<p class="note">'+s[1]+'</p>':'');
+  s[2].forEach(function(r){
+    var f=r.split("|");
+    html+='<div class="item"><div><span class="t">'+(f[0]?'<span class="nr">'+f[0]+'</span>':'')+f[1]+'</span>'+(f[2]?'<span class="d">'+f[2]+'</span>':'')+'</div>'+(f[3]?'<div class="p">'+f[3]+' €</div>':'')+'</div>';
+  });
+  if(s[3])html+='<p class="extra">'+s[3]+'</p>';
+  html+='</section>';
+});
+document.getElementById("nav").innerHTML=nav;
+document.getElementById("menu").innerHTML=html;
 
-<h2>Vorspeisen</h2>
-<div class="item"><span>Tomatensuppe</span><span class="preis">5,50 €</span></div>
-<div class="item"><span>Gemischter Salat</span><span class="preis">6,00 €</span></div>
-
-<h2>Hauptgerichte</h2>
-<div class="item"><span>Schnitzel mit Pommes</span><span class="preis">12,90 €</span></div>
-<div class="item"><span>Spaghetti Bolognese</span><span class="preis">9,50 €</span></div>
-
-<h2>Getränke</h2>
-<div class="item"><span>Wasser 0,5 l</span><span class="preis">3,00 €</span></div>
-<div class="item"><span>Cola 0,33 l</span><span class="preis">3,50 €</span></div>
+var LANGS=[["de","Deutsch"],["en","English"],["fr","Français"],["es","Español"],["zh-CN","中文"],["ja","日本語"],["ko","한국어"],["it","Italiano"],["nl","Nederlands"],["pt","Português"],["pl","Polski"],["cs","Čeština"],["tr","Türkçe"],["ru","Русский"]];
+var sel=document.getElementById("lang");
+sel.innerHTML=LANGS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join("");
+var m=document.cookie.match(/googtrans=\/de\/([^;]+)/);
+var cur=m?m[1]:"de";
+sel.value=cur;
+sel.onchange=function(){
+  var gone="=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  document.cookie="googtrans"+gone;
+  document.cookie="googtrans"+gone+";domain="+location.hostname;
+  if(sel.value!=="de")document.cookie="googtrans=/de/"+sel.value+";path=/";
+  location.reload();
+};
+if(cur!=="de"){
+  window.gtInit=function(){
+    new google.translate.TranslateElement({pageLanguage:"de",includedLanguages:LANGS.slice(1).map(function(l){return l[0]}).join(","),autoDisplay:false},"gt");
+  };
+  var sc=document.createElement("script");
+  sc.src="https://translate.google.com/translate_a/element.js?cb=gtInit";
+  document.body.appendChild(sc);
+}
+</script>
 </body>
 </html>
