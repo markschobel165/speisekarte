@@ -23,4 +23,10 @@ document.querySelectorAll(".item").forEach(function(it){
   img.onerror=function(){img.remove()};
   it.insertBefore(img,txt);
 });
+var hd=document.querySelector("header");
+var hf=B+"header.jpg";
+if(show){var hs=document.createElement("small");hs.className="fn";hs.textContent=hf;hd.appendChild(hs)}
+var hi=new Image();
+hi.onload=function(){hd.style.backgroundImage="linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url("+hf+")";hd.style.backgroundSize="cover";hd.style.backgroundPosition="center"};
+hi.src=hf;
 })();
